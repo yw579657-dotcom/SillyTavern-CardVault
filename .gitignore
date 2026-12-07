@@ -1,0 +1,32 @@
+# 运行/测试产物
+node_modules/
+tests/tmp/
+*.log
+*.orig
+*.bak
+*.bak-*
+probe*.mjs
+test-*.mjs
+sample-cards.json
+
+# 冷库数据（绝不上传）
+cold/
+thumbs/
+vault-index.json
+vault-log.jsonl
+users/
+
+# 角色卡（绝不上传）
+*.png
+*.webp
+*.charx
+*.jsonl
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 内部清单不进仓库
+CLEANUP-TODO.md

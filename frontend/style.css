@@ -1,0 +1,1147 @@
+/* 卡库（冷热分离）—— 面板样式
+   配色全部走酒馆主题变量，浅色/深色主题自动跟随 */
+
+/* 注意：不要用 `inset: 0` —— 实测在手机 viewport 模式下
+   position:fixed + inset:0 的元素高度会被算成 0px（视口 894 却只有 0 高），
+   结果 .cv-window 被 flex 居中到屏幕上方，标题栏和关闭按钮全滚出视口，退不出去。
+   必须显式写 width/height。 */
+.cv-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    /* 要比酒馆自己的悬浮角色头像/挂件高一档，否则会盖住面板里的按钮 */
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.82);
+    overscroll-behavior: contain;
+}
+
+.cv-overlay.cv-show {
+    display: flex;
+}
+
+.cv-window {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: min(1120px, 96vw);
+    /* v3：不再用 100%（父级高度解析不出时会退化成内容高度，面板就只剩半屏，
+       实测手机上中间看卡的窗口被压到 137px）。直接用视口单位，dvh 不支持时退回 vh */
+    height: min(800px, 100vh);
+    height: min(800px, 100dvh);
+    background: var(--SmartThemeBlurTintColor, rgba(22, 22, 26, 0.96));
+    backdrop-filter: blur(20px) saturate(120%);
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    color: var(--SmartThemeBodyColor, #e9e9ec);
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    border-radius: 12px;
+    box-shadow: 0 16px 56px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    font-size: 14px;
+}
+
+/* ---------- 上栏（v3）：一行常驻条 + 可收起的标签 / 搜索 ---------- */
+.cv-top {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cv-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    min-width: 0;
+}
+
+.cv-topbody {
+    display: block;
+}
+
+/* 收起：标签 / 搜索 / 排序 全进抽屉，只剩上面那一行 */
+.cv-top.cv-collapsed .cv-topbody {
+    display: none;
+}
+
+.cv-top.cv-collapsed .cv-stats {
+    display: none;
+}
+
+/* 收起态才出现的紧凑冷热切换（不然收起后没法换库） */
+.cv-minitabs {
+    display: none;
+    gap: 6px;
+    margin-left: auto;
+    min-width: 0;
+}
+
+.cv-top.cv-collapsed .cv-minitabs {
+    display: flex;
+}
+
+.cv-minitab {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    line-height: 1.1;
+    cursor: pointer;
+    opacity: 0.6;
+    white-space: nowrap;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.cv-minitab.cv-tab-active {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+/* 折叠按钮（上栏 / 下栏各一个，长得一样） */
+.cv-iconbtn {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.cv-iconbtn:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.cv-title {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.cv-title .fa-solid {
+    color: var(--SmartThemeQuoteColor, #7cc4ff);
+}
+
+.cv-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+    margin-right: 4px;
+}
+
+.cv-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    white-space: nowrap;
+}
+
+.cv-badge-hot {
+    background: rgba(124, 196, 255, 0.14);
+}
+
+.cv-badge-cold {
+    background: rgba(150, 150, 170, 0.16);
+}
+
+.cv-close {
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    opacity: 0.75;
+    flex: 0 0 auto;
+}
+
+.cv-close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- 标签页 ---------- */
+.cv-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px 0;
+    flex: 0 0 auto;
+}
+
+.cv-tab {
+    padding: 6px 14px;
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0.62;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.cv-tab b {
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+.cv-tab:hover {
+    opacity: 0.9;
+}
+
+.cv-tab.cv-tab-active {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.cv-btn-freeze2 {
+    background: rgba(150, 150, 172, 0.88);
+}
+
+.cv-btn-freeze2:hover {
+    background: rgba(176, 176, 198, 0.98);
+}
+
+/* ---------- 工具条 ---------- */
+.cv-tools {
+    display: flex;
+    gap: 10px;
+    padding: 10px 16px;
+    flex: 0 0 auto;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+}
+
+.cv-search {
+    flex: 1 1 auto;
+}
+
+.cv-sort {
+    flex: 0 0 auto;
+    width: 190px;
+}
+
+/* ---------- 卡网格 ---------- */
+/* flex-basis 用 0：不然 basis:auto 会先按「60 张卡的内容高度」占位，
+   再被压缩时中间那块的可用高度会算错，手机上尤其明显 */
+.cv-scroll {
+    flex: 1 1 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 16px;
+    min-height: 0;
+}
+
+.cv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 12px;
+}
+
+.cv-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.cv-thumb {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    aspect-ratio: 3 / 4;
+}
+
+.cv-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.cv-thawbar {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    gap: 4px;
+}
+
+.cv-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 5px 4px;
+    border: none;
+    border-radius: 6px;
+    background: rgba(20, 20, 24, 0.86);
+    color: #fff;
+    font-size: 11.5px;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background 0.15s ease;
+}
+
+.cv-btn:hover {
+    background: rgba(20, 20, 24, 1);
+}
+
+.cv-btn-play {
+    flex: 0 0 34px;
+    padding: 5px 0;
+    text-align: center;
+    background: rgba(43, 110, 210, 0.92);
+}
+
+.cv-btn-play:hover {
+    background: rgba(62, 138, 245, 1);
+}
+
+.cv-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cv-sub {
+    font-size: 11px;
+    opacity: 0.62;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cv-empty {
+    padding: 40px 12px;
+    text-align: center;
+    opacity: 0.7;
+    line-height: 1.7;
+}
+
+/* ---------- 底部（v3）：翻页条常驻 + 可收起的存入 / 批量抽屉 ---------- */
+.cv-foot {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    display: flex;
+    flex-direction: column;
+    max-height: 52%;
+    overflow-y: auto;
+}
+
+.cv-footbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    flex: 0 0 auto;
+}
+
+.cv-footbar .cv-pager {
+    flex: 1 1 auto;
+}
+
+.cv-footbody {
+    padding: 2px 16px 12px;
+    flex: 0 0 auto;
+}
+
+/* 收起：存入 / 批量全进抽屉，翻页那一行留着（浏览必需） */
+.cv-foot.cv-collapsed .cv-footbody {
+    display: none;
+}
+
+.cv-foot.cv-collapsed {
+    max-height: none;
+    overflow: visible;
+}
+
+.cv-pager {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+}
+
+.cv-pager span {
+    font-size: 12px;
+    opacity: 0.8;
+    min-width: 120px;
+    text-align: center;
+}
+
+.cv-pager button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.cv-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cv-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cv-label {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.85;
+    min-width: 56px;
+}
+
+.cv-hint {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.cv-hotselect {
+    /* 酒馆的 .text_pole 自带 width:100%，不清掉就会把「↓ 存入」挤到下一行 */
+    width: auto !important;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.cv-num {
+    width: 72px;
+    flex: 0 0 auto;
+    text-align: center;
+}
+
+.cv-btn-freeze,
+.cv-btn-scan {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.cv-scan-result {
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    border-radius: 8px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.cv-scan-line {
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+.cv-warn {
+    color: #ffb86b;
+}
+
+.cv-scan-sample {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 84px;
+    overflow-y: auto;
+    flex: 0 0 auto;
+}
+
+.cv-chip {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cv-chip-more {
+    opacity: 0.75;
+}
+
+.cv-scan-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cv-scan-btns button {
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.cv-danger {
+    border-color: #b4453c !important;
+    background: rgba(180, 69, 60, 0.22) !important;
+}
+
+/* ---------- 底部固定返回条（不参与滚动，手机上永远点得到）---------- */
+/* v3：返回按钮和配色条挤在同一行，省下原来手机上那一整行（约 40px） */
+.cv-backbar {
+    flex: 0 0 auto;
+    padding: 8px 16px 10px;
+    border-top: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+
+.cv-backbtn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.cv-back-tail {
+    white-space: nowrap;
+}
+
+/* ---------- 右下角配色条（淡色系）+ 版本标记 ---------- */
+.cv-palette {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.cv-palette-label {
+    font-size: 10px;
+    color: #fff;
+    opacity: 0.82;
+}
+
+.cv-swatch {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.cv-swatch.is-active {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95);
+}
+
+.cv-swatch-default {
+    background: linear-gradient(135deg, #2a2a30, #15151a);
+}
+
+.cv-ver {
+    font-size: 10px;
+    color: #fff;
+    opacity: 0.85;
+    white-space: nowrap;
+}
+
+/* ---------- 平板（触屏，701~1280）：铺满全屏，按钮放大好点 ---------- */
+@media (min-width: 701px) and (max-width: 1280px) {
+    .cv-window {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+    }
+
+    .cv-topbar {
+        padding: 12px 18px;
+    }
+
+    .cv-title {
+        font-size: 17px;
+    }
+
+    .cv-close {
+        padding: 10px 14px;
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    .cv-iconbtn {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+    }
+
+    .cv-tabs {
+        padding: 10px 18px 0;
+    }
+
+    .cv-tab {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+
+    .cv-tools {
+        padding: 10px 18px;
+    }
+
+    .cv-scroll {
+        padding: 12px 18px;
+    }
+
+    /* 大屏平板卡片比手机大、比桌面略小，一屏 6~8 张 */
+    .cv-grid {
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 10px;
+    }
+
+    .cv-name {
+        font-size: 13px;
+    }
+
+    .cv-sub {
+        font-size: 11.5px;
+    }
+
+    /* 触屏没有 hover，按钮做大、常驻 */
+    .cv-btn {
+        font-size: 12.5px;
+        padding: 8px 5px;
+    }
+
+    .cv-btn-play {
+        flex: 0 0 40px;
+    }
+
+    .cv-foot {
+        max-height: 48%;
+    }
+
+    .cv-footbar {
+        padding: 10px 18px;
+    }
+
+    .cv-footbody {
+        padding: 2px 18px 12px;
+    }
+
+    .cv-backbtn {
+        padding: 12px 8px;
+        font-size: 14.5px;
+    }
+}
+
+/* 横屏平板（高度紧张）时把底部工具区压扁，多留位置给卡片 */
+@media (min-width: 701px) and (max-width: 1280px) and (max-height: 900px) {
+    .cv-foot {
+        max-height: 40%;
+    }
+
+    .cv-grid {
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    }
+}
+
+/* ---------- 窄屏（手机）---------- */
+@media (max-width: 700px) {
+    .cv-window {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+    }
+
+    /* 上栏展开时两行：第一行标题 + 折叠 + 关闭，第二行冷热计数 */
+    .cv-topbar {
+        padding: 8px 12px;
+        gap: 8px;
+        flex-wrap: wrap;
+        row-gap: 6px;
+    }
+
+    .cv-title {
+        font-size: 15px;
+    }
+
+    .cv-stats {
+        order: 3;
+        width: 100%;
+        margin: 0;
+        justify-content: flex-start;
+    }
+
+    .cv-badge {
+        font-size: 11px;
+        padding: 2px 8px;
+    }
+
+    /* 关闭按钮做大，拇指够得着 */
+    .cv-close {
+        margin-left: auto;
+        padding: 8px 12px;
+        font-size: 18px;
+        line-height: 1;
+        opacity: 0.9;
+    }
+
+    .cv-iconbtn {
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+    }
+
+    /* 收起态：一行装下 标题 + 两个小标签 + 折叠 + 关闭，计数不再单占一行 */
+    .cv-top.cv-collapsed .cv-topbar {
+        flex-wrap: nowrap;
+        row-gap: 0;
+    }
+
+    .cv-minitabs {
+        margin-left: auto;
+        gap: 5px;
+    }
+
+    .cv-minitab {
+        padding: 6px 9px;
+        font-size: 11.5px;
+    }
+
+    /* 手机上小标签只留图标 + 数字，省宽度 */
+    .cv-minilabel {
+        display: none;
+    }
+
+    .cv-tabs {
+        padding: 8px 12px 0;
+    }
+
+    .cv-tab {
+        padding: 6px 10px;
+        font-size: 12.5px;
+    }
+
+    /* 搜索 + 排序挤一行（原来排序独占一行，白吃 46px） */
+    .cv-tools {
+        padding: 8px 12px;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .cv-search {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .cv-sort {
+        width: auto;
+        flex: 0 0 auto;
+        max-width: 45%;
+    }
+
+    .cv-scroll {
+        padding: 10px 12px;
+    }
+
+    .cv-grid {
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 8px;
+    }
+
+    .cv-name {
+        font-size: 11.5px;
+    }
+
+    .cv-sub {
+        font-size: 10px;
+    }
+
+    .cv-btn {
+        font-size: 11px;
+        padding: 6px 3px;
+    }
+
+    .cv-btn-play {
+        flex: 0 0 30px;
+    }
+
+    .cv-foot {
+        max-height: 46%;
+    }
+
+    .cv-footbar {
+        padding: 8px 12px;
+        gap: 6px;
+    }
+
+    .cv-footbar .cv-pager {
+        gap: 6px;
+    }
+
+    .cv-footbar .cv-pager span {
+        min-width: 92px;
+    }
+
+    .cv-footbody {
+        padding: 2px 12px 10px;
+    }
+
+    .cv-label {
+        min-width: auto;
+    }
+
+    .cv-hotselect {
+        width: auto !important;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .cv-btn-freeze {
+        flex: 0 0 auto;
+    }
+
+    .cv-backbar {
+        padding: 6px 12px 8px;
+        gap: 8px;
+    }
+
+    /* 手机：返回按钮和配色条挤在同一行（原来各占一行，白吃 40px） */
+    .cv-backbtn {
+        flex: 1 1 auto;
+        padding: 10px 6px;
+        font-size: 13px;
+    }
+
+    .cv-back-tail {
+        display: none;
+    }
+
+    .cv-palette {
+        margin-left: auto;
+        gap: 5px;
+        padding: 4px 7px;
+    }
+
+    .cv-palette-label {
+        display: none;
+    }
+
+    .cv-swatch {
+        width: 18px;
+        height: 18px;
+    }
+
+    .cv-ver {
+        font-size: 9px;
+    }
+}
+
+/* ================================================================== */
+/* v4：点封面预览正文（只读弹层，压在卡库面板之上）                      */
+/* 同样不用 inset:0 —— 手机 viewport 下会被算成 0 高（见文件开头那条坑） */
+/* ================================================================== */
+
+.cv-thumb-img {
+    cursor: zoom-in;
+}
+
+.cvp-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    /* 比 .cv-overlay(100000) 高一档，预览要盖住卡库面板 */
+    z-index: 100200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.78);
+    overscroll-behavior: contain;
+}
+
+.cvp-overlay.cvp-show {
+    display: flex;
+}
+
+.cvp-window {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 96vw);
+    height: min(780px, 92vh);
+    height: min(780px, 92dvh);
+    background: var(--SmartThemeBlurTintColor, rgba(22, 22, 26, 0.97));
+    backdrop-filter: blur(20px) saturate(120%);
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    color: var(--SmartThemeBodyColor, #e9e9ec);
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    border-radius: 12px;
+    box-shadow: 0 16px 56px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+    font-size: 14px;
+}
+
+/* ---------- 头：封面 + 名字 + 元信息 + 标签 ---------- */
+.cvp-head {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    min-width: 0;
+}
+
+.cvp-avatar {
+    flex: 0 0 auto;
+    width: 78px;
+    height: 78px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: rgba(127, 127, 127, 0.16);
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+}
+
+.cvp-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cvp-name {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.cvp-meta {
+    font-size: 12px;
+    opacity: 0.72;
+    word-break: break-word;
+}
+
+.cvp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-height: 50px;
+    overflow: hidden;
+}
+
+.cvp-tag {
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 1px 7px;
+    border-radius: 9px;
+    background: rgba(127, 127, 127, 0.22);
+    white-space: nowrap;
+}
+
+.cvp-close {
+    flex: 0 0 auto;
+    background: none;
+    border: none;
+    color: inherit;
+    opacity: 0.72;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 6px;
+    cursor: pointer;
+}
+
+.cvp-close:hover {
+    opacity: 1;
+}
+
+/* ---------- 正文：独立滚动，长文不把弹层撑破 ---------- */
+.cvp-body {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 10px 14px 16px;
+}
+
+.cvp-sec {
+    border: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.cvp-sec-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    cursor: pointer;
+    user-select: none;
+    background: rgba(127, 127, 127, 0.1);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cvp-sec-title {
+    flex: 1 1 auto;
+}
+
+.cvp-chev {
+    font-size: 11px;
+    opacity: 0.7;
+    transition: transform 0.15s ease;
+}
+
+.cvp-sec.cvp-folded .cvp-chev {
+    transform: rotate(-90deg);
+}
+
+.cvp-sec-body {
+    padding: 8px 10px;
+}
+
+.cvp-sec.cvp-folded .cvp-sec-body {
+    display: none;
+}
+
+.cvp-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.55;
+    font-size: 13px;
+}
+
+.cvp-note {
+    font-size: 12px;
+    opacity: 0.72;
+    padding: 4px 2px;
+}
+
+.cvp-note-strong {
+    font-weight: 600;
+    opacity: 0.92;
+    padding-top: 10px;
+}
+
+.cvp-warn {
+    color: #f0b26b;
+}
+
+.cvp-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.cvp-chip {
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 2px 7px;
+    border-radius: 9px;
+    background: rgba(127, 127, 127, 0.2);
+}
+
+.cvp-loading,
+.cvp-err {
+    padding: 26px 8px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.cvp-err {
+    color: #f3a1a1;
+    opacity: 1;
+}
+
+/* ---------- 脚：只读提示 + 关闭 ---------- */
+.cvp-foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--SmartThemeBorderColor, #4a4a52);
+}
+
+.cvp-hint {
+    font-size: 11px;
+    opacity: 0.6;
+    min-width: 0;
+}
+
+/* ---------- 手机竖屏：封面缩小，弹层几乎占满 ---------- */
+@media (max-width: 700px) {
+    .cvp-window {
+        width: 100vw;
+        height: 94vh;
+        height: 94dvh;
+        border-radius: 10px;
+    }
+
+    .cvp-avatar {
+        width: 58px;
+        height: 58px;
+    }
+
+    .cvp-name {
+        font-size: 15px;
+    }
+
+    .cvp-body {
+        padding: 8px 10px 14px;
+    }
+
+    .cvp-foot {
+        padding: 8px 10px;
+    }
+
+    .cvp-hint {
+        font-size: 10px;
+    }
+}
