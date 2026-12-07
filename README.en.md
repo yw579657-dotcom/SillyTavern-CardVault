@@ -62,18 +62,21 @@ Reload the page. Manual install also works: copy `manifest.json`, `index.js`, `s
 `<SillyTavern>/public/scripts/extensions/third-party/<any-name>/` (any name, but exactly one level under
 `third-party/` — `index.js` resolves `../../../../script.js`).
 
-### 2. Backend — copy one file
+### 2. Backend — one command
 
 ```bash
-mkdir -p <SillyTavern>/plugins/card-vault
-curl -fsSL https://raw.githubusercontent.com/yw579657-dotcom/SillyTavern-CardVault/main/backend/index.mjs \
-  -o <SillyTavern>/plugins/card-vault/index.mjs
+curl -fsSL https://raw.githubusercontent.com/yw579657-dotcom/SillyTavern-CardVault/main/install.sh \
+  | bash -s -- /path/to/SillyTavern
 ```
+
+It backs up `config.yaml`, sets `enableServerPlugins` / `enableUserAccounts` to true, downloads the backend to
+`plugins/card-vault/index.mjs`, restarts SillyTavern and self-checks (401/403 = route registered, 404 = not loaded).
+Docker: add `--docker <container>` (the tavern directory must be a mounted volume). Dry run: `--dry-run`.
 
 The backend directory name **must** be `card-vault` (plugin id and API prefix are fixed at
 `/api/plugins/card-vault`).
 
-### 3. Enable two flags
+### 3. Enable two flags (already done by the script)
 
 `config.yaml`:
 
@@ -88,6 +91,18 @@ Restart SillyTavern (the backend is not hot-reloaded; the port takes a dozen sec
 page. A 🗄 icon appears at the right end of the character-management button row.
 
 Optional: `CARD_VAULT_ROOT` overrides the vault root (default `D:/card-vault` on Windows, `/opt/card-vault` elsewhere).
+
+---
+
+## Upgrade / rollback / uninstall
+
+- **Frontend**: pull the update from the extension panel, then reload the page. Upstream SillyTavern serves `public/`
+  files with `maxAge` **0**; only if you patched `express.static` yourself (e.g. `maxAge: '1d'`) do you need Ctrl+F5
+  after a pull, otherwise phones may show the old file for up to a day.
+- **Backend**: re-run the one-command installer (or re-download `backend/index.mjs`), then restart SillyTavern.
+- **Rollback**: put the old `index.mjs` / old frontend back and restart. Vault data is plain files + JSON, so moving
+  between versions never loses cards.
+- **Uninstall**: thaw every card first, confirm the character list and chats open, then delete both directories.
 
 ---
 

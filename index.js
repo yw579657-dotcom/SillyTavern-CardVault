@@ -224,7 +224,7 @@ function buildPanel() {
           </button>
 
           <!-- 右下角：面板配色（淡色系）＋ 版本标记。看到 v3 就说明新版已经到位 -->
-          <div class="cv-palette" id="cv_palette" title="面板配色（淡色系，点一下立刻换）· 版本 v4.5（按账号分库 + 酒馆内可直装）· 20261207">
+          <div class="cv-palette" id="cv_palette" title="面板配色（淡色系，点一下立刻换）· 版本 v4.5.1（一键装后端）· 20261207">
             <span class="cv-palette-label">配色</span>
             <button class="cv-swatch cv-swatch-default is-active" data-cv-pal="default" title="跟随酒馆主题"></button>
             <button class="cv-swatch" data-cv-pal="#f7dfe6" title="淡粉" style="background:#f7dfe6"></button>
@@ -233,7 +233,7 @@ function buildPanel() {
             <button class="cv-swatch" data-cv-pal="#e2f0e0" title="淡绿" style="background:#e2f0e0"></button>
             <button class="cv-swatch" data-cv-pal="#dfe9f5" title="淡蓝" style="background:#dfe9f5"></button>
             <button class="cv-swatch" data-cv-pal="#e9e2f4" title="淡紫" style="background:#e9e2f4"></button>
-            <span class="cv-ver">v4.5</span>
+            <span class="cv-ver">v4.5.1</span>
           </div>
         </div>
       </div>`;

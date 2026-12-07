@@ -71,17 +71,32 @@ https://github.com/yw579657-dotcom/SillyTavern-CardVault
 `<SillyTavern>/public/scripts/extensions/third-party/<任意目录名>/`。
 目录名随意，但必须在 `third-party/` 下一层 —— `index.js` 按 `../../../../script.js` 找酒馆前端，层级不能变。
 
-### 2. 后端：拷一个文件
+### 2. 后端：粘贴一条命令
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/yw579657-dotcom/SillyTavern-CardVault/main/install.sh \
+  | bash -s -- /path/to/SillyTavern
+```
+
+它会：备份 `config.yaml` → 把 `enableServerPlugins` / `enableUserAccounts` 置 true → 下载后端到
+`plugins/card-vault/index.mjs` → 重启酒馆 → 自检（未登录返回 401/403 说明插件已挂上，404 说明没挂）。
+Docker 部署加 `--docker <容器名>`（要求酒馆目录是挂载卷）；想先看它要干什么加 `--dry-run`。
+
+<details>
+<summary>不想跑脚本，手动三步</summary>
 
 ```bash
 mkdir -p <SillyTavern>/plugins/card-vault
 curl -fsSL https://raw.githubusercontent.com/yw579657-dotcom/SillyTavern-CardVault/main/backend/index.mjs \
   -o <SillyTavern>/plugins/card-vault/index.mjs
+# 然后在 config.yaml 里手动开 enableServerPlugins: true 与 enableUserAccounts: true，再重启
 ```
+
+</details>
 
 - 后端目录名**必须**是 `card-vault` —— 插件 id 固定，接口前缀就是 `/api/plugins/card-vault`，改名前端就找不到后端。
 
-### 3. 开两个开关
+### 3. 开两个开关（脚本已自动做，手动装才需要）
 
 `<SillyTavern>/config.yaml`：
 
@@ -147,9 +162,10 @@ enableUserAccounts: true     # 按账号分库（必需：靠 req.user.profile.h
 
 ## 升级 / 回退 / 卸载
 
-- **升级前端**：在「扩展程序」里对本扩展点「更新」（`git pull`）。⚠ 酒馆对 `public/` 静态文件发
-  `Cache-Control: max-age=86400`，`manifest.json` 同样被缓存 24 小时 —— pull 完不清缓存的话，手机上最长一天还是旧文件。
-  升级后按 **Ctrl+F5**（手机：清一次站点数据，或换用目录名装）。
+- **升级前端**：在「扩展程序」里对本扩展点「更新」（`git pull`），然后刷新页面。
+  上游酒馆给 `public/` 静态文件发的 `maxAge` 是 **0**（不缓存），所以正常刷新生效；
+  **如果你的酒馆自己改过 `express.static` 的 `maxAge`（设成 1 天之类），pull 完要按 Ctrl+F5**，
+  否则手机上最长一天还看到旧文件。
 - **升级后端**：重新拉一次 `backend/index.mjs` 覆盖 `plugins/card-vault/index.mjs`，然后 `systemctl restart sillytavern`。
 - **回退**：把备份的旧 `index.mjs` / 旧前端放回去，重启。冷库数据是纯文件 + JSON，前后端版本不影响取回。
 - **卸载**：先把冷库卡全部「取回」，确认角色列表和历史都能打开，再删两个目录。
@@ -171,6 +187,7 @@ enableUserAccounts: true     # 按账号分库（必需：靠 req.user.profile.h
 ## 开发
 
 ```
+install.sh              后端一键安装脚本（备份 config.yaml / 开开关 / 下载 / 重启 / 自检）
 backend/index.mjs       服务端插件（ESM，零依赖）→ <ST>/plugins/card-vault/index.mjs
 manifest.json           前端扩展（仓库根 = 扩展根，酒馆可直接 clone 安装）
 index.js                （ESM，import 酒馆 script.js）

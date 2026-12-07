@@ -6,7 +6,7 @@
     "js": "index.js",
     "css": "style.css",
     "author": "Card Vault contributors",
-    "version": "4.5.0",
+    "version": "4.5.1",
     "homePage": "https://github.com/yw579657-dotcom/SillyTavern-CardVault",
     "hooks": {
         "activate": "init"
