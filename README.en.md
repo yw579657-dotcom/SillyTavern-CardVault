@@ -45,14 +45,35 @@ Rule of thumb: worth it above ~1000 cards; pointless with a few hundred.
 
 ## Install
 
+> ⚠ **Frontend and backend are two separate steps.**
+> SillyTavern's "Install extension" only installs the **frontend** (the cover wall in your browser). The backend is a
+> single file you must copy by hand, then enable and restart. Installing only the frontend does not error out — the
+> panel just opens with an empty list.
+
+### 1. Frontend — install from inside SillyTavern
+
+Extensions → Install extension → paste:
+
 ```
-<SillyTavern>/plugins/card-vault/index.mjs                       ← backend/index.mjs
-<SillyTavern>/public/scripts/extensions/third-party/card-vault/
-        manifest.json  index.js  style.css                       ← all three frontend files
+https://github.com/yw579657-dotcom/SillyTavern-CardVault
+```
+
+Reload the page. Manual install also works: copy `manifest.json`, `index.js`, `style.css` into
+`<SillyTavern>/public/scripts/extensions/third-party/<any-name>/` (any name, but exactly one level under
+`third-party/` — `index.js` resolves `../../../../script.js`).
+
+### 2. Backend — copy one file
+
+```bash
+mkdir -p <SillyTavern>/plugins/card-vault
+curl -fsSL https://raw.githubusercontent.com/yw579657-dotcom/SillyTavern-CardVault/main/backend/index.mjs \
+  -o <SillyTavern>/plugins/card-vault/index.mjs
 ```
 
 The backend directory name **must** be `card-vault` (plugin id and API prefix are fixed at
-`/api/plugins/card-vault`). The frontend directory just needs to sit one level under `third-party/`.
+`/api/plugins/card-vault`).
+
+### 3. Enable two flags
 
 `config.yaml`:
 
@@ -60,6 +81,8 @@ The backend directory name **must** be `card-vault` (plugin id and API prefix ar
 enableServerPlugins: true    # required
 enableUserAccounts: true     # required: per-account vaults come from req.user.profile.handle
 ```
+
+### 4. Restart
 
 Restart SillyTavern (the backend is not hot-reloaded; the port takes a dozen seconds to come back), then reload the
 page. A 🗄 icon appears at the right end of the character-management button row.

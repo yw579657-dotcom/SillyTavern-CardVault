@@ -53,18 +53,35 @@
 
 ## 安装
 
-### 1. 放两个目录
+> ⚠ **前后端是两件事，缺一不可。**
+> 酒馆的「安装扩展」只能装**前端**（浏览器里那面卡片墙）。后端要单独拷一个文件、开开关、重启酒馆。
+> 只装前端不会报错，现象是：面板打得开、封面和列表全是空的（拉不到数据）。
+
+### 1. 前端：酒馆里直接装（推荐）
+
+「扩展程序」→「安装扩展程序」，填仓库地址：
 
 ```
-<SillyTavern>/plugins/card-vault/index.mjs                       ← backend/index.mjs
-<SillyTavern>/public/scripts/extensions/third-party/card-vault/
-        manifest.json  index.js  style.css                       ← frontend/* 三件全部
+https://github.com/yw579657-dotcom/SillyTavern-CardVault
 ```
 
-- 后端目录名**必须**是 `card-vault`（插件 id 固定，接口前缀 `/api/plugins/card-vault`）。
-- 前端目录放在 `third-party/` 下一层即可（`index.js` 里按 `../../../../script.js` 找酒馆前端，层级不能变）。
+刷新页面即生效。
 
-### 2. 开两个开关
+手动装也行：把仓库根的三个文件（`manifest.json` `index.js` `style.css`）放进
+`<SillyTavern>/public/scripts/extensions/third-party/<任意目录名>/`。
+目录名随意，但必须在 `third-party/` 下一层 —— `index.js` 按 `../../../../script.js` 找酒馆前端，层级不能变。
+
+### 2. 后端：拷一个文件
+
+```bash
+mkdir -p <SillyTavern>/plugins/card-vault
+curl -fsSL https://raw.githubusercontent.com/yw579657-dotcom/SillyTavern-CardVault/main/backend/index.mjs \
+  -o <SillyTavern>/plugins/card-vault/index.mjs
+```
+
+- 后端目录名**必须**是 `card-vault` —— 插件 id 固定，接口前缀就是 `/api/plugins/card-vault`，改名前端就找不到后端。
+
+### 3. 开两个开关
 
 `<SillyTavern>/config.yaml`：
 
@@ -73,12 +90,12 @@ enableServerPlugins: true    # 后端插件（必需）
 enableUserAccounts: true     # 按账号分库（必需：靠 req.user.profile.handle 定位各自冷库）
 ```
 
-### 3. 重启酒馆
+### 4. 重启酒馆
 
 后端 `.mjs` **必须重启**才生效（不是热加载）。重启后端口重新监听要十几秒，别急着判失败。
 前端刷新页面即生效。
 
-### 4. 确认
+### 5. 确认
 
 角色管理面板的按钮行最右出现 🗄。点开能看到两个标签 `📦 冷库` / `🔥 热库`。
 
@@ -130,10 +147,11 @@ enableUserAccounts: true     # 按账号分库（必需：靠 req.user.profile.h
 
 ## 升级 / 回退 / 卸载
 
-- **升级前端**：酒馆对 `public/` 静态文件发 `Cache-Control: max-age=86400`，`manifest.json` 同样被缓存 24 小时 ——
-  原地改 `index.js` 手机上是看不到效果的。换一个目录名（`card-vault-v4-5/`）最省事，或改用 Ctrl+F5 / 清站点数据。
-- **升级后端**：覆盖 `plugins/card-vault/index.mjs` 后 `systemctl restart sillytavern`。
-- **回退**：把备份的旧 `index.mjs` / 旧前端目录放回去，重启。冷库数据是纯文件 + JSON，方案改变不影响取回。
+- **升级前端**：在「扩展程序」里对本扩展点「更新」（`git pull`）。⚠ 酒馆对 `public/` 静态文件发
+  `Cache-Control: max-age=86400`，`manifest.json` 同样被缓存 24 小时 —— pull 完不清缓存的话，手机上最长一天还是旧文件。
+  升级后按 **Ctrl+F5**（手机：清一次站点数据，或换用目录名装）。
+- **升级后端**：重新拉一次 `backend/index.mjs` 覆盖 `plugins/card-vault/index.mjs`，然后 `systemctl restart sillytavern`。
+- **回退**：把备份的旧 `index.mjs` / 旧前端放回去，重启。冷库数据是纯文件 + JSON，前后端版本不影响取回。
 - **卸载**：先把冷库卡全部「取回」，确认角色列表和历史都能打开，再删两个目录。
 
 ---
@@ -153,15 +171,15 @@ enableUserAccounts: true     # 按账号分库（必需：靠 req.user.profile.h
 ## 开发
 
 ```
-backend/index.mjs       服务端插件（ESM，零依赖）
-frontend/index.js       前端扩展（ESM，import 酒馆 script.js）
-frontend/style.css
-frontend/manifest.json
+backend/index.mjs       服务端插件（ESM，零依赖）→ <ST>/plugins/card-vault/index.mjs
+manifest.json           前端扩展（仓库根 = 扩展根，酒馆可直接 clone 安装）
+index.js                （ESM，import 酒馆 script.js）
+style.css
 ```
 
 ```bash
 node --check backend/index.mjs          # 语法
-cp frontend/index.js /tmp/x.mjs && node --check /tmp/x.mjs
+cp index.js /tmp/x.mjs && node --check /tmp/x.mjs
 ```
 
 ---
